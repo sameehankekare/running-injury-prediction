@@ -1,0 +1,14 @@
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+venv/
+.DS_Store
+
+# Dataset files: keep local unless redistribution is permitted
+data/raw/*
+!data/raw/.gitkeep
+
+# Generated outputs
+data/processed/*
+figures/*
+results/*
