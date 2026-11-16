@@ -58,7 +58,7 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def make_analysis_table(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series, pd.Series]:
-    """Return engineered X, current injury label y, and athlete grouping vector."""
+    """Return engineered X, injury-event-day label y, and athlete grouping vector."""
     X = build_features(df)
     if X.empty:
         raise ValueError("No recognized daily feature columns were found.")

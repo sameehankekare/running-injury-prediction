@@ -5,7 +5,7 @@ A reproducible exploratory and machine-learning project using the daily-approach
 ## Project layout
 
 ```text
-runner-injury-ml/
+running-injury-prediction/
 ├── data/
 │   ├── raw/                 # Original CSV; keep unchanged
 │   └── processed/           # Derived feature table (generated)
@@ -33,11 +33,11 @@ jupyter notebook
 
 Open notebooks in numeric order. They use paths relative to the repository, so no user-specific absolute paths are required. The raw CSV expected by the code is `data/raw/day_approach_maskedID_timeseries.csv`.
 
-## What the current implementation predicts
+## Outcome definition and prediction timing
 
-The available `injury` column is used as a **current row label**. This implementation does not construct a future injury-onset target because the CSV alone does not establish the exact label timing, injury-episode boundaries, or recovery period. Treat current-label metrics as exploratory until dataset documentation confirms that all seven feature slots precede the labeled observation. Do not describe the result as a forecast of future injury without that confirmation and a separately constructed future target.
+The `injury` field is an **injury-event-day label**, not a multi-day current-injury status. In the source study, injury labels identify a scheduled training session interrupted or skipped because of injury. Injury flags within three weeks were treated as the same injury and removed; healthy examples were selected using injury-free periods around the event. This is a training-log outcome, not a clinically adjudicated diagnosis. The paper's daily approach describes the predictors as training from the **seven days before the event day**. The present model therefore estimates whether an event-day row is injury-labeled from its preceding seven-day training history; it does not create a next-seven-days target. See the [original paper](https://doi.org/10.1123/ijspp.2020-0518) and [DataverseNL record](https://doi.org/10.34894/UWU9PV).
 
-The data contains 42,766 rows, 73 columns, 74 athletes, and 583 injury-positive rows. There are many repeated observations per athlete and positive labels cluster in episodes. A row-wise random split would leak athlete-specific and adjacent-window information, so model evaluation holds out whole athletes. The resulting estimate addresses generalization to unseen runners, not future periods for runners already seen by the model.
+The data contains 42,766 rows, 73 columns, 74 athletes, and 583 injury-event rows. A row-wise random split would leak athlete-specific and overlapping-window information, so evaluation uses five-fold stratified cross-validation grouped by athlete. Each fold holds out entire runners and reports out-of-fold metrics. This estimates generalization to unseen runners, not future periods for known runners.
 
 ## Feature handling
 
@@ -49,17 +49,17 @@ The code deliberately does not create acute:chronic workload ratios or label-der
 
 Running the notebooks writes only derived artifacts:
 
-- `figures/label_balance.png`, `figures/athlete_positive_rate.png`, and `figures/training_distributions.png`
+- `figures/label_balance.png` and `figures/training_distributions.png`
 - `data/processed/engineered_features.csv`
-- `results/model_comparison.csv`, plus saved train/test row indices and permutation importance
+- `results/model_comparison.csv` (mean and standard deviation across folds), `results/model_cv_folds.csv`, grouped train/test row indices, and cross-validated permutation importance
 
 The raw CSV is read-only from the project code and is never overwritten.
 
 ## Limitations and next steps
 
-1. Confirm the exact meaning of `Date`, ordering of the seven slots, and prediction-time alignment from the dataset documentation.
-2. Confirm injury-label meaning, episode onset and end, and whether this label represents current status or onset.
-3. Confirm `-0.01` is a missing-response sentinel and check whether other values encode unavailable data.
-4. The positive class is about 1.36% of rows, so accuracy is uninformative. Average precision is the primary ranking metric; precision/recall/F1 at 0.5 are descriptive and are not a clinically selected threshold.
-5. Rows within athlete and injury episodes are correlated. Current row-level evaluation does not replace episode-level sensitivity or false-alert-rate evaluation for an early-warning use case.
+1. Confirm that the distributed CSV version preserves the source paper's seven-day ordering and that `Date` increments in days. The aggregation intentionally ignores slot order.
+2. The injury event is a training-log flag, not a clinical diagnosis. Follow-up in the source paper filtered repeat injury flags within three weeks; event sensitivity is recall over these retained positive event rows.
+3. Confirm `-0.01` is a missing-response sentinel before relying on perception features; check whether other values encode unavailable data.
+4. The positive class is about 1.36% of rows, so accuracy is uninformative. Average precision is the primary ranking metric. Precision/recall/F1 at 0.5 are descriptive, not a clinically selected threshold.
+5. The approximate false-alerts-per-athlete-week metric estimates exposure from the first-to-last `Date` per test runner. It may be biased if observations are missing or follow-up is discontinuous; report fold-level values and interpret cautiously.
 6. Results are exploratory and predictive associations are not causal findings or medical recommendations.
