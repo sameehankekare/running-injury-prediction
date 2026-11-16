@@ -65,3 +65,43 @@ def make_analysis_table(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series, pd.S
     y = df[TARGET_COL].astype(int).rename(TARGET_COL)
     groups = df[ATHLETE_COL].rename(ATHLETE_COL)
     return X, y, groups
+
+
+def build_ordered_slot_features(df: pd.DataFrame) -> pd.DataFrame:
+    """Preserve all 70 daily values as separate predictors.
+
+    Slot names retain the source column suffix order (`slot_0` through
+    `slot_6`) without assigning an unverified oldest/newest interpretation.
+    Perceived-value sentinel -0.01 is converted to missing.
+    """
+    cols = set(df.columns)
+    out = pd.DataFrame(index=df.index)
+    for slot in range(7):
+        for base in SLOT_BASES:
+            name = _slot_column(cols, base, slot)
+            if name is None:
+                continue
+            value = pd.to_numeric(df[name], errors="coerce")
+            if base in PERCEPTION_BASES:
+                value = value.mask(value == SENTINEL)
+            key = re.sub(r"[^a-z0-9]+", "_", base.lower()).strip("_")
+            out[f"slot_{slot}__{key}"] = value
+    if out.empty:
+        raise ValueError("No recognized daily feature columns were found.")
+    return out.replace([np.inf, -np.inf], np.nan)
+
+
+def build_feature_sets(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
+    """Build planned compact-summary and seven-slot feature variants."""
+    return {
+        "aggregated_summary": build_features(df),
+        "seven_day_slots": build_ordered_slot_features(df),
+    }
+
+
+def make_feature_set_tables(df: pd.DataFrame) -> tuple[dict[str, pd.DataFrame], pd.Series, pd.Series]:
+    """Return planned feature-set variants plus aligned injury labels/groups."""
+    feature_sets = build_feature_sets(df)
+    y = df[TARGET_COL].astype(int).rename(TARGET_COL)
+    groups = df[ATHLETE_COL].rename(ATHLETE_COL)
+    return feature_sets, y, groups
