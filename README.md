@@ -1,4 +1,4 @@
-# Runner Injury Prediction (Research Project)
+# Runner Injury Prediction
 
 A reproducible exploratory and machine-learning project using the daily-approach runner dataset. It compares compact and seven-slot feature sets, weighted and unweighted logistic/tree/forest models, and an always-negative baseline with nested athlete-grouped validation.
 
