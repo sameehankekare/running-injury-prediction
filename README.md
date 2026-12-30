@@ -1,6 +1,6 @@
 # Runner Injury Prediction
 
-A reproducible exploratory and machine-learning project using the daily approach runner dataset. It compares compact and seven slot feature sets, weighted and unweighted logistic/tree/forest models, and an always negative baseline with nested athlete grouped validation.
+A reproducible exploratory and machine learning project using the daily approach runner dataset. It compares compact and seven slot feature sets, weighted and unweighted logistic/tree/forest models, and an always negative baseline with nested athlete grouped validation.
 
 ## Project layout
 
@@ -31,7 +31,7 @@ python -m pip install -r requirements.txt
 jupyter notebook
 ```
 
-Open notebooks in numeric order. They use paths relative to the repository, so no user-specific absolute paths are required. The raw CSV expected by the code is `data/raw/day_approach_maskedID_timeseries.csv`.
+Open notebooks in numeric order. They use paths relative to the repository, so no user specific absolute paths are required. The raw CSV expected by the code is `data/raw/day_approach_maskedID_timeseries.csv`.
 
 ## Outcome definition and prediction timing
 
